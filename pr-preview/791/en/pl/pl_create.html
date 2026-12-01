@@ -454,7 +454,7 @@ it cannot be called within a query statement (<strong>SELECT</strong>, <strong>U
 <p>Only a host variable (? or :name) can be specified for an argument of OUT or IN OUT mode, so that the value can be returned.
 If a constant, <strong>NULL</strong>, an expression, a function call, a subquery, or a session variable is specified, an error is returned and the stored procedure or stored function is not executed.
 A <strong>CALL</strong> statement prepared by the <strong>PREPARE</strong> statement returns the error when it is prepared, and a <strong>CALL</strong> statement in the action of a trigger returns the error when the <strong>CREATE TRIGGER</strong> statement is executed. A column value accessed through a correlation name of a trigger (<strong>obj</strong>, <strong>new</strong>, <strong>old</strong>) cannot be specified either.
-A value passed by the USING clause of <a class="reference internal" href="plcsql_stmt.html#exec-imme"><span class="std std-ref">EXECUTE IMMEDIATE</span></a> in PL/CSQL cannot be used for an argument of OUT or IN OUT mode either.</p>
+A value passed by the USING clause of <a class="reference internal" href="plcsql_stmt.html#exec-imme"><span class="std std-ref">EXECUTE IMMEDIATE</span></a> in PL/CSQL or of the <a class="reference internal" href="../sql/query/prepare.html#execute-statement"><span class="std std-ref">EXECUTE</span></a> statement cannot be used for an argument of OUT or IN OUT mode either. For the <strong>EXECUTE</strong> statement, the <strong>PREPARE</strong> statement succeeds and the error is returned when the <strong>EXECUTE</strong> statement is executed.</p>
 <div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="k">CALL</span><span class="w"> </span><span class="n">test_proc</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
 </span></code></pre></div>
 </div>
@@ -812,7 +812,7 @@ The string returned as a result of the query is internally converted from EUC-KR
 </div><footer class="py-6 border-t border-border md:py-0">
 <div class="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
 <div class="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
-<p class="text-sm leading-loose text-center text-muted-foreground md:text-left">© 2016, CUBRID Corparation Last updated: Nov 20, 2026. </p>
+<p class="text-sm leading-loose text-center text-muted-foreground md:text-left">© 2016, CUBRID Corparation Last updated: Dec 01, 2026. </p>
 </div>
 </div>
 </footer>

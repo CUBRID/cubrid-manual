@@ -455,7 +455,7 @@ DATETIMELTZ, DATETIMETZ</p></td>
 <p>OUT 또는 IN OUT 모드의 인자에는 값을 돌려받을 수 있도록 호스트 변수(? 또는 :name)만 지정할 수 있다.
 상수, <strong>NULL</strong>, 표현식, 함수 호출, 서브 질의, 세션 변수를 지정하면 오류를 반환하며 저장 프로시저와 저장 함수는 실행되지 않는다.
 <strong>PREPARE</strong> 문으로 준비하는 <strong>CALL</strong> 문은 준비할 때 오류를 반환하고, 트리거의 실행 영역에 쓴 <strong>CALL</strong> 문은 <strong>CREATE TRIGGER</strong> 문을 수행할 때 오류를 반환한다. 트리거의 상관명(<strong>obj</strong>, <strong>new</strong>, <strong>old</strong>)으로 접근한 칼럼 값도 지정할 수 없다.
-PL/CSQL의 <a class="reference internal" href="plcsql_stmt.html#exec-imme"><span class="std std-ref">EXECUTE IMMEDIATE</span></a>에서 USING 절로 넘긴 값도 OUT 또는 IN OUT 모드의 인자에 쓸 수 없다.</p>
+PL/CSQL의 <a class="reference internal" href="plcsql_stmt.html#exec-imme"><span class="std std-ref">EXECUTE IMMEDIATE</span></a>와 <a class="reference internal" href="../sql/query/prepare.html#execute-statement"><span class="std std-ref">EXECUTE</span></a> 문에서 USING 절로 넘긴 값도 OUT 또는 IN OUT 모드의 인자에 쓸 수 없다. <strong>EXECUTE</strong> 문의 경우 <strong>PREPARE</strong> 문은 성공하고, <strong>EXECUTE</strong> 문을 수행할 때 오류를 반환한다.</p>
 <div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="k">CALL</span><span class="w"> </span><span class="n">test_proc</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
 </span></code></pre></div>
 </div>
@@ -808,7 +808,7 @@ CUBRID PL 엔진에서는 저장 프로시저와 저장 함수의 내부에서 �
 </div><footer class="py-6 border-t border-border md:py-0">
 <div class="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
 <div class="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
-<p class="text-sm leading-loose text-center text-muted-foreground md:text-left">© 2016, CUBRID Corparation Last updated: 11월 20, 2026. </p>
+<p class="text-sm leading-loose text-center text-muted-foreground md:text-left">© 2016, CUBRID Corparation Last updated: 12월 01, 2026. </p>
 </div>
 </div>
 </footer>

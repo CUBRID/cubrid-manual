@@ -77,7 +77,8 @@ A trigger is created by defining a trigger target, condition and action to be pe
         PRINT message_string |
         INSERT statement |
         UPDATE statement |
-        DELETE statement
+        DELETE statement |
+        PL/CSQL block
 
 *   *schema_name*: Specifies the schema name of the trigger. If omitted, the schema name of the current session is used.
 *   *trigger_name*: specifies the name of the trigger to be defined.
@@ -262,7 +263,7 @@ The following example shows how to use the **SELECT** statement in an expression
 Correlation Name
 ----------------
 
-You can access the column values defined in the target table by using a correlation name in the trigger definition. A correlation name is the instance that is actually affected by the database operation calling the trigger. A correlation name can also be specified in a trigger condition or action.
+You can access the column values defined in the target table by using a correlation name in the trigger definition. A correlation name is the instance that is actually affected by the database operation calling the trigger. A correlation name can also be specified in a trigger condition or action. In a PL/CSQL block action, a correlation name is written with a colon, such as **:new**.\ *column* (see :ref:`trigger-block-action`).
 
 The types of correlation names are **new**, **old** and **obj**. These correlation names can be used only in instance triggers that have an **INSERT**, **UPDATE** or **DELETE** event.
 
@@ -310,6 +311,7 @@ The following is a list of actions that can be used for trigger definitions.
 *   **INSERT**: inserts one or more new instances to the table.
 *   **UPDATE**: updates one or more column values in the table.
 *   **DELETE**: deletes one or more instances from the table.
+*   PL/CSQL block: runs a PL/CSQL block. For details, see :ref:`trigger-block-action`.
 
 The following example shows how to define an action when a trigger is created. The *medal_trig* trigger defines **REJECT** in its action. **REJECT** can be specified only when the action time is **BEFORE**.
 
@@ -324,6 +326,84 @@ The following example shows how to define an action when a trigger is created. T
 
     *   Trigger may fall into an infinite loop when you use **INSERT** in an action of a trigger where an **INSERT** event is defined.
     *   If a trigger where an **UPDATE** event is defined runs on a partitioned table, you must be careful because the defined partition can be broken or unintended malfunction may occur. To prevent such situation, CUBRID outputs an error so that the **UPDATE** causing changes to the running partition is not executed. Trigger may fall into an infinite loop when you use **UPDATE** in an action of a trigger where an **UPDATE** event is defined.
+
+.. _trigger-block-action:
+
+PL/CSQL Block Action
+--------------------
+
+The action of a trigger can be a PL/CSQL block. ::
+
+    EXECUTE [ AFTER | DEFERRED ]
+    [ DECLARE
+        declarations ]
+    BEGIN
+        statements
+    END
+
+*   The declarations and the statements follow the PL/CSQL syntax of the body of **CREATE PROCEDURE**. For PL/CSQL, see :ref:`stored_proc` and :ref:`block_stmt`. **DECLARE** can be omitted. The block has no parameter and no return value.
+*   The block runs at the same time and as many times as a trigger that calls a stored procedure with the same body by **EXECUTE CALL**. It runs with the privileges of the owner of the trigger.
+*   If the block fails with an error that it does not handle, a **BEFORE** or **AFTER** trigger rolls back the statements already run in the block together with the statement that fired the trigger. A **DEFERRED** trigger makes the **COMMIT** fail.
+*   **CREATE TRIGGER** compiles the block. A compile error is reported by **CREATE TRIGGER**, and the trigger is not created. A PL server is needed to compile the block, as for **CREATE PROCEDURE**.
+*   The line of an error in the block is counted from the first line of the block.
+*   In the CSQL interpreter, a semicolon in the block does not end the statement. The statement ends with the semicolon after **END**.
+
+In the block, a column of a correlation name is read with a colon before the correlation name, such as **:obj**.\ *column*. The correlation names that can be used are the same as in a trigger condition (see the table in the Correlation Name section). A name without the colon, such as *obj*, is an ordinary name of the block, so a variable, a table or a function named *obj* can be used together with **:obj**.\ *column*. The trigger condition and an action that is not a block write a correlation name without the colon.
+
+The following example records the quantity before and after each update of *stock*, and marks a drop of 20 or more.
+
+.. code-block:: sql
+
+    CREATE TABLE stock (item_id INT PRIMARY KEY, qty INT);
+    CREATE TABLE stock_history (item_id INT, old_qty INT, new_qty INT, note VARCHAR(20));
+    INSERT INTO stock VALUES (1, 100);
+
+    CREATE TRIGGER stock_history_tr
+    BEFORE UPDATE ON stock
+    EXECUTE
+    DECLARE
+      diff INT := :obj.qty - :new.qty;
+    BEGIN
+      IF diff >= 20 THEN
+        INSERT INTO stock_history VALUES (:obj.item_id, :obj.qty, :new.qty, 'large drop');
+      ELSE
+        INSERT INTO stock_history VALUES (:obj.item_id, :obj.qty, :new.qty, NULL);
+      END IF;
+    END;
+
+    UPDATE stock SET qty = 70 WHERE item_id = 1;
+    SELECT * FROM stock_history;
+
+::
+
+          item_id      old_qty      new_qty  note
+    =============================================================
+                1          100           70  'large drop'
+
+A correlation name is read only. The block reads a copy of the values of the row, so a value written to it would not change the row. **CREATE TRIGGER** refuses a block that writes to a field of a correlation name.
+
+.. code-block:: sql
+
+    CREATE TRIGGER stock_w BEFORE UPDATE ON stock EXECUTE
+    BEGIN
+      :new.qty := 0;
+    END;
+
+::
+
+    ERROR: Error compiling action for "dba.stock_w", Stored procedure compile error:
+      (line 2, column 3) :NEW.QTY is not updatable
+
+.. note::
+
+    *   A block that writes to a field of a correlation name by an assignment, **INTO** or an **OUT** argument is refused by **CREATE TRIGGER**.
+    *   A colon before a name that is not a correlation name of the trigger, such as a local record, is refused by **CREATE TRIGGER**. A correlation name written without the colon is refused as an undeclared name, unless the block declares that name.
+    *   A block can read up to 64 columns through correlation names.
+    *   A column of a type that PL/CSQL does not support (BIT, ENUM, collection types, BLOB/CLOB, JSON, MONETARY, types with time zone, etc.) cannot be read through a correlation name. A block that does not read such a column can be the action of a trigger on that table.
+    *   The name of a column read through a correlation name must be a PL/CSQL identifier, up to 210 English characters (about 80 Korean characters).
+    *   A value read through a correlation name does not keep the collation of the column.
+    *   If a column that the block reads is dropped or renamed by **ALTER TABLE**, the trigger is refused when it fires. If the type or the size of the column is changed, the block still takes the value in the type at the creation of the trigger. In either case, drop and create the trigger again.
+    *   The block runs as a stored procedure that CUBRID creates for the trigger. The procedure is not shown in the catalog views and cannot be changed or dropped directly. **DROP TRIGGER** drops it too. For the catalog columns, see :ref:`-db-trigger`.
 
 Trigger's COMMENT
 -----------------

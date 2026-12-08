@@ -181,6 +181,14 @@ PL/CSQL에서 선언한 변수, 상수, 프로시저/함수 인자를 쓸 수 �
 단, 이들은 BOOLEAN이나 SYS_REFCURSOR 타입을 가져서는 안된다. :ref:`SQL 데이터타입 <datatype_index>`\이
 이들을 포함하지 않기 때문이다.
 
+이들은 콜론 없이 이름으로 쓴다. 레코드 변수 *r* 의 필드는 *r*.\ *code* 처럼 쓰며, **:r**.\ *code* 처럼 콜론을 붙이면
+컴파일 오류가 난다. 콜론은 트리거의 PL/CSQL 블록 실행 영역에서 상관명에만 붙인다(:ref:`trigger-block-action` 참고).
+
+.. note::
+
+        * CUBRID 11.5 버전부터 Static SQL 에서 콜론을 붙인 레코드 필드는 컴파일 오류이다. 이전 버전에서는 *r*.\ *code* 와 같게 읽었다.
+          이전 버전에서 만든 그런 프로시저/함수는 그대로 호출되지만, **ALTER PROCEDURE** ... **COMPILE**, 소유자 변경, unloaddb 뒤 loaddb 처럼 다시 컴파일할 때 실패한다. 콜론을 지우고 다시 만들어야 한다.
+
 Static SQL 중에서 SELECT 문에 대해서는 :ref:`DBLink <dblink-introduction>` 기능이 지원되지만,
 DML (INSERT, UPDATE, DELETE, MERGE, REPLACE) 문에 대해서는 지원되지 않는다.
 DML 문장에서 DBLink 기능을 사용하려면, 아래에서 설명하는 Dynamic SQL 을 사용해야 한다.

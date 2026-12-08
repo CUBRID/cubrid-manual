@@ -194,6 +194,15 @@ variables, constants, and procedure/function parameters declared in PL/CSQL can 
 However, these must not have the `BOOLEAN` or `SYS_REFCURSOR` type,
 as they are not included in :ref:`SQL Data Types <datatype_index>`.
 
+They are written by name, without a colon. A field of a record variable *r* is written as *r*.\ *code*;
+writing a colon, as in **:r**.\ *code*, is a compile error. A colon goes only on a correlation name
+in a PL/CSQL block action of a trigger (see :ref:`trigger-block-action`).
+
+.. note::
+
+        * Since CUBRID 11.5, a record field with a colon in Static SQL is a compile error. Earlier versions read it as *r*.\ *code*.
+          Such a procedure or function made in an earlier version can still be called, but it fails when it is compiled again, as by **ALTER PROCEDURE** ... **COMPILE**, by changing its owner, or by loaddb after unloaddb. Remove the colon and create it again.
+
 For Static SQL, the :ref:`DBLink <dblink-introduction>` feature is supported for SELECT statements,
 but it is not supported for DML statements (INSERT, UPDATE, DELETE, MERGE, REPLACE).
 To use the DBLink feature inside DML statements, you have to use Dynamic SQL described below.

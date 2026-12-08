@@ -77,7 +77,8 @@ CREATE TRIGGER
         PRINT message_string |
         INSERT statement |
         UPDATE statement |
-        DELETE statement
+        DELETE statement |
+        PL/CSQL block
 
 *   *schema_name*: 트리거의 스키마 이름을 지정한다. 생략하면 현재 세션의 스키마 이름을 사용한다.
 *   *trigger_name*: 정의하려는 트리거의 이름을 지정한다.
@@ -262,7 +263,7 @@ CREATE TRIGGER
 상관명(correlation name)
 ------------------------
 
-트리거를 정의할 때 상관명을 사용하여 대상 테이블의 칼럼 값에 접근할 수 있다. 상관명은 실제적으로 트리거를 호출하는 데이터베이스 연산에 의해 영향을 받는 인스턴스를 나타낸다. 상관명은 트리거의 조건 영역이나 실행 영역에도 기술할 수 있다.
+트리거를 정의할 때 상관명을 사용하여 대상 테이블의 칼럼 값에 접근할 수 있다. 상관명은 실제적으로 트리거를 호출하는 데이터베이스 연산에 의해 영향을 받는 인스턴스를 나타낸다. 상관명은 트리거의 조건 영역이나 실행 영역에도 기술할 수 있다. PL/CSQL 블록 실행 영역에서는 **:new**.\ *column* 처럼 상관명에 콜론을 붙인다(:ref:`trigger-block-action` 참고).
 
 상관명의 종류에는 **new**, **old**, **obj** 가 있으며 이러한 상관명은 인스턴스 트리거에서 **INSERT**, **UPDATE**, **DELETE** 의 이벤트 타입을 가지고 있는 트리거에서만 사용할 수 있다.
 
@@ -310,6 +311,7 @@ CREATE TRIGGER
 *   **INSERT**: 테이블에 하나 혹은 그 이상의 새로운 인스턴스를 추가한다.
 *   **UPDATE**: 테이블에 있는 하나 혹은 그 이상의 칼럼 값을 변경한다.
 *   **DELETE**: 테이블로부터 하나 혹은 그 이상의 인스턴스를 제거한다.
+*   PL/CSQL 블록: PL/CSQL 블록을 실행한다. 자세한 내용은 :ref:`trigger-block-action` 을 참고한다.
 
 다음은 트리거 생성 시에 실행영역의 정의 방법을 보여주는 예제이다. *medal_trig* 트리거는 실행 영역에 **REJECT** 를 지정하였다. **REJECT** 는 실행 시점이 **BEFORE** 일 때만 지정 가능하다.
 
@@ -324,6 +326,84 @@ CREATE TRIGGER
 
     *   **INSERT** 이벤트가 정의된 트리거의 실행 영역에 **INSERT** 를 사용할 때는 트리거가 무한 루프에 빠질 수 있으므로 주의해야 한다.
     *   **UPDATE** 이벤트가 정의된 트리거가 분할된 테이블에서 동작하는 경우, 정의된 분할이 깨지거나 의도하지 않은 오동작이 발생할 수 있으므로 주의해야 한다. 이를 방지하기 위해 CUBRID는 트리거가 동작중인 경우 분할 변경을 야기하는 **UPDATE** 가 실행되지 않도록 오류 처리한다. **UPDATE** 이벤트가 정의된 트리거의 실행 영역에 **UPDATE** 를 사용할 때는 무한 루프에 빠질 수 있으므로 주의해야 한다.
+
+.. _trigger-block-action:
+
+PL/CSQL 블록 실행 영역
+----------------------
+
+트리거의 실행 영역에 PL/CSQL 블록을 쓸 수 있다. ::
+
+    EXECUTE [ AFTER | DEFERRED ]
+    [ DECLARE
+        declarations ]
+    BEGIN
+        statements
+    END
+
+*   선언부와 실행부는 **CREATE PROCEDURE** 본문과 같은 PL/CSQL 문법을 따른다. PL/CSQL 은 :ref:`stored_proc` 와 :ref:`block_stmt` 를 참고한다. **DECLARE** 는 생략할 수 있다. 블록에는 매개변수와 반환값이 없다.
+*   블록은 같은 본문의 저장 프로시저를 **EXECUTE CALL** 로 부르는 트리거와 같은 시점에 같은 횟수로 실행된다. 트리거 소유자의 권한으로 실행된다.
+*   블록이 처리하지 않은 오류로 실패하면, **BEFORE** 와 **AFTER** 트리거는 트리거를 일으킨 문장과 함께 블록에서 이미 실행한 문장을 되돌린다. **DEFERRED** 트리거는 **COMMIT** 이 실패한다.
+*   **CREATE TRIGGER** 가 블록을 컴파일한다. 컴파일 오류는 **CREATE TRIGGER** 에서 보고되고 트리거는 만들어지지 않는다. 블록을 컴파일하려면 **CREATE PROCEDURE** 와 같이 PL 서버가 필요하다.
+*   블록에서 난 오류의 줄은 블록의 첫 줄부터 센다.
+*   CSQL 인터프리터에서 블록 안의 세미콜론은 문장의 끝이 아니다. 문장은 **END** 뒤의 세미콜론에서 끝난다.
+
+블록 안에서는 상관명 앞에 콜론을 붙여 **:obj**.\ *column* 처럼 상관명의 칼럼을 읽는다. 쓸 수 있는 상관명은 트리거 조건 영역과 같다(상관명 절의 표 참고). 콜론이 없는 *obj* 는 블록의 보통 이름이므로, *obj* 라는 변수, 테이블, 함수를 **:obj**.\ *column* 과 함께 쓸 수 있다. 트리거 조건 영역과 블록이 아닌 실행 영역에서는 상관명을 콜론 없이 쓴다.
+
+다음은 *stock* 이 갱신될 때마다 갱신 전후의 수량을 기록하고, 20 이상 줄었으면 표시하는 예제이다.
+
+.. code-block:: sql
+
+    CREATE TABLE stock (item_id INT PRIMARY KEY, qty INT);
+    CREATE TABLE stock_history (item_id INT, old_qty INT, new_qty INT, note VARCHAR(20));
+    INSERT INTO stock VALUES (1, 100);
+
+    CREATE TRIGGER stock_history_tr
+    BEFORE UPDATE ON stock
+    EXECUTE
+    DECLARE
+      diff INT := :obj.qty - :new.qty;
+    BEGIN
+      IF diff >= 20 THEN
+        INSERT INTO stock_history VALUES (:obj.item_id, :obj.qty, :new.qty, 'large drop');
+      ELSE
+        INSERT INTO stock_history VALUES (:obj.item_id, :obj.qty, :new.qty, NULL);
+      END IF;
+    END;
+
+    UPDATE stock SET qty = 70 WHERE item_id = 1;
+    SELECT * FROM stock_history;
+
+::
+
+          item_id      old_qty      new_qty  note
+    =============================================================
+                1          100           70  'large drop'
+
+상관명은 읽기만 한다. 블록은 그 행의 값을 복사해 읽으므로, 값을 넣어도 행은 바뀌지 않는다. 상관명의 필드에 값을 넣는 블록은 **CREATE TRIGGER** 가 거절한다.
+
+.. code-block:: sql
+
+    CREATE TRIGGER stock_w BEFORE UPDATE ON stock EXECUTE
+    BEGIN
+      :new.qty := 0;
+    END;
+
+::
+
+    ERROR: Error compiling action for "dba.stock_w", Stored procedure compile error:
+      (line 2, column 3) :NEW.QTY is not updatable
+
+.. note::
+
+    *   상관명의 필드에 대입, **INTO**, **OUT** 인자로 값을 넣는 블록은 **CREATE TRIGGER** 가 거절한다.
+    *   지역 레코드처럼 트리거의 상관명이 아닌 이름에 콜론을 붙이면 **CREATE TRIGGER** 가 거절한다. 상관명을 콜론 없이 쓰면, 블록이 그 이름을 선언하지 않은 한 선언되지 않은 이름으로 거절된다.
+    *   한 블록이 상관명으로 읽는 칼럼은 64개까지다.
+    *   PL/CSQL 이 지원하지 않는 타입(BIT, ENUM, 컬렉션 타입, BLOB/CLOB, JSON, MONETARY, 시간대 타입 등)의 칼럼은 상관명으로 읽을 수 없다. 그런 칼럼을 읽지 않는 블록은 그 테이블의 트리거 실행 영역이 될 수 있다.
+    *   상관명으로 읽는 칼럼의 이름은 PL/CSQL 식별자여야 하고, 영문 210자(한글 약 80자)까지다.
+    *   상관명으로 읽은 값은 칼럼의 콜레이션을 갖지 않는다.
+    *   블록이 읽는 칼럼을 **ALTER TABLE** 로 지우거나 이름을 바꾸면 트리거가 발동할 때 거절된다. 칼럼의 타입이나 크기를 바꿔도 블록은 트리거를 만들 때의 타입으로 값을 받는다. 어느 경우든 트리거를 지우고 다시 만들어야 한다.
+    *   블록은 CUBRID 가 트리거를 위해 만든 저장 프로시저로 실행된다. 이 프로시저는 카탈로그 뷰에 보이지 않고, 직접 바꾸거나 지울 수 없다. **DROP TRIGGER** 가 함께 지운다. 카탈로그 칼럼은 :ref:`-db-trigger` 를 참고한다.
 
 트리거의 주석
 ---------------

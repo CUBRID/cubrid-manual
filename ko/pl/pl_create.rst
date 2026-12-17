@@ -219,6 +219,27 @@ DBA 권한이 있는 사용자는 다른 사용자의 스키마에 저장 프로
     In the command from line 1,
     ERROR: Semantic: Stored procedure/function 'u1.test_func' has OUT or IN OUT arguments
 
+OUT 또는 IN OUT 모드의 인자에는 값을 돌려받을 수 있도록 호스트 변수(? 또는 :name)만 지정할 수 있다.
+상수, **NULL**, 표현식, 함수 호출, 서브 질의, 세션 변수를 지정하면 오류를 반환하며 저장 프로시저와 저장 함수는 실행되지 않는다.
+**PREPARE** 문으로 준비하는 **CALL** 문은 준비할 때 오류를 반환하고, 트리거의 실행 영역에 쓴 **CALL** 문은 **CREATE TRIGGER** 문을 수행할 때 오류를 반환한다. 트리거의 상관명(**obj**, **new**, **old**)으로 접근한 칼럼 값도 지정할 수 없다.
+PL/CSQL의 :ref:`EXECUTE IMMEDIATE <exec_imme>`\와 :ref:`EXECUTE <execute-statement>` 문에서 USING 절로 넘긴 값도 OUT 또는 IN OUT 모드의 인자에 쓸 수 없다. **EXECUTE** 문의 경우 **PREPARE** 문은 성공하고, **EXECUTE** 문을 수행할 때 오류를 반환한다.
+
+.. code-block:: sql
+
+    CALL test_proc(1);
+
+::
+
+    In line 1, column 16,
+    ERROR: before ' ); '
+    Argument 1 of u1.test_proc must be a bind variable (? or :name) because it is passed to an OUT parameter.
+
+.. note::
+
+    이 규칙이 추가되기 전의 CUBRID에서 만든 데이터베이스를 **cubrid unloaddb**\와 **cubrid loaddb**\로 마이그레이션할 때, 실행 영역의 **CALL** 문이 이 규칙에 맞지 않는 트리거가 있으면 **cubrid loaddb**\는 트리거 파일을 로드하다가 그 트리거에서 오류를 반환하고 트리거 로드를 중단한다. 이때 스키마와 데이터는 로드되지만, 트리거 파일의 트리거는 오류가 난 트리거보다 앞에 있는 것까지 하나도 생성되지 않는다. 마이그레이션 전에 해당 트리거의 실행 영역을 고쳐야 한다.
+
+    **USING** 절의 값을 OUT 또는 IN OUT 모드의 인자에 넘기는 PL/CSQL 저장 프로시저와 저장 함수는 **cubrid loaddb**\가 성공하고, 실행할 때 오류를 반환한다. :ref:`exec_imme`\를 참고한다.
+
 .. _pl-arg-default:
 
 기본값 인자 지정

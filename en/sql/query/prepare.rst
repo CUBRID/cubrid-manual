@@ -117,6 +117,10 @@ The **EXECUTE** statement executes the prepared statement. You can bind the data
     ==========================
        3.000000000000000e+000
 
+.. note::
+
+    The values in the **USING** clause are passed in IN mode only. If the prepared statement is a **CALL** statement that calls a stored procedure or stored function, a bind parameter (?) at an argument of OUT or IN OUT mode cannot be bound to a value in the **USING** clause, and the **EXECUTE** statement returns an error. For details, see :ref:`pl-arg-mode`.
+
 DEALLOCATE PREPARE/DROP PREPARE Statements
 ==========================================
 

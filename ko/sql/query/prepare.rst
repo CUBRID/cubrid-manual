@@ -117,6 +117,10 @@ EXECUTE 문
     ==========================
        3.000000000000000e+000
 
+.. note::
+
+    **USING** 절의 값은 IN 모드로만 전달된다. prepared statement가 저장 프로시저나 저장 함수를 호출하는 **CALL** 문이면, OUT 또는 IN OUT 모드 인자 자리의 바인드 파라미터(?)에 **USING** 절의 값을 바인딩할 수 없으며 **EXECUTE** 문이 오류를 반환한다. 자세한 내용은 :ref:`pl-arg-mode` 를 참고한다.
+
 DEALLOCATE PREPARE 문, DROP PREPARE 문
 ======================================
 

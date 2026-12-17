@@ -294,6 +294,7 @@ Calling the same procedure directly in PL/CSQL returns the value to the variable
 
     This check is performed in the code that is generated when a PL/CSQL stored procedure or stored function is created.
     For a stored procedure or stored function created by a version of CUBRID before this check was added, the check is applied only after it is created again with the CREATE OR REPLACE statement.
+    Migrating with cubrid unloaddb and cubrid loaddb creates the stored procedures and functions again, so the check is applied: loaddb succeeds, and a `SQL_ERROR` exception is raised when the stored procedure or function is executed.
 
 Assignment
 ==========

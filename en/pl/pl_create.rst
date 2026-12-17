@@ -239,6 +239,12 @@ A value passed by the USING clause of :ref:`EXECUTE IMMEDIATE <exec_imme>` in PL
     ERROR: before ' ); '
     Argument 1 of u1.test_proc must be a bind variable (? or :name) because it is passed to an OUT parameter.
 
+.. note::
+
+    When a database created by a version of CUBRID before this rule was added is migrated with **cubrid unloaddb** and **cubrid loaddb**, and the **CALL** statement in the action of a trigger does not follow this rule, **cubrid loaddb** returns an error at that trigger while it loads the trigger file, and stops loading triggers. The schema and the data are loaded, but no trigger in the trigger file is created, including the triggers before the one that failed. Fix the action of such a trigger before the migration.
+
+    A PL/CSQL stored procedure or stored function that passes a value of the **USING** clause to an argument of OUT or IN OUT mode is loaded by **cubrid loaddb** without an error, and returns the error when it is executed. See :ref:`exec_imme`.
+
 .. _pl-arg-default:
 
 Using Default Arguments

@@ -277,6 +277,7 @@ INTO 절을 포함한 경우 SELECT 문의 조회 결과는 단 한 건의 결�
 
     이 검사는 PL/CSQL 저장 프로시저와 저장 함수를 생성할 때 만들어지는 코드에서 수행된다.
     이 검사가 추가되기 전의 CUBRID에서 생성한 저장 프로시저와 저장 함수는 CREATE OR REPLACE 문으로 다시 생성해야 검사가 적용된다.
+    cubrid unloaddb와 cubrid loaddb로 마이그레이션하면 저장 프로시저와 저장 함수가 다시 생성되므로 검사가 적용된다. 이때 loaddb는 성공하고, 저장 프로시저나 저장 함수를 실행할 때 SQL_ERROR Exception이 발생한다.
 
 대입문
 ======

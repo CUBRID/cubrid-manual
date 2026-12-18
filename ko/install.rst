@@ -202,7 +202,7 @@ CUBRID를 설치하고 설정 파일을 구성할 때 기존의 설정 파일을
 
 **CUBRID 인터페이스 설치**
 
-CCI, JDBC, PHP, ODBC, OLE DB, ADO.NET, Ruby, Python, Node.js 등의 인터페이스 모듈은 http://www.cubrid.org/download. 에서 최신 정보를 확인할 수 있고 관련 파일을 내려받아 설치할 수 있다.
+CCI, JDBC, PHP, ODBC, OLE DB, ADO.NET, Ruby, Python, Node.js 등의 인터페이스 모듈은 https://www.cubrid.org/downloads 에서 최신 정보를 확인할 수 있고 관련 파일을 내려받아 설치할 수 있다.
 
 .. FIXME You can see the latest information on interface modules such as CCI, JDBC, PHP, ODBC, OLE DB, ADO.NET, Ruby, Python and Node.js and install them by downloading files from http://www.cubrid.org/downloads.  
 
@@ -210,7 +210,7 @@ CCI, JDBC, PHP, ODBC, OLE DB, ADO.NET, Ruby, Python, Node.js 등의 인터페이
     
 **CUBRID 도구 설치**
 
-CUBRID 매니저 등의 도구는 http://www.cubrid.org/downloads. 에서 최신 정보를 확인할 수 있고 관련 파일을 내려받아 설치할 수 있다.
+CUBRID 매니저 등의 도구는 https://www.cubrid.org/downloads 에서 최신 정보를 확인할 수 있고 관련 파일을 내려받아 설치할 수 있다.
 
 .. FIXME CUBRID 웹매니저는 CUBRID 설치 시 같이 설치된다. 자세한 설명은 `CUBRID 웹 매니저 매뉴얼 <http://www.cubrid.org/wiki_tools/entry/cubrid-web-manager-manual>`_\ 을 참고한다.
     
@@ -555,5 +555,4 @@ CUBRID 설치 이후 환경 설정, 도구 설치, 인터페이스 설치 등은
     
     *   **Microsoft Visual C++ Redistributable**
     
-        *   32bit : https://www.microsoft.com/ko-KR/download/details.aspx?id=29
-        *   64bit : https://www.microsoft.com/ko-kr/download/details.aspx?id=15336
+        https://visualstudio.microsoft.com/ko/downloads/

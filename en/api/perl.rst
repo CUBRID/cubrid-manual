@@ -22,11 +22,11 @@ Installing and Configuring Perl
 
 **Requirements**
 
-*   Perl: It is recommended to use an appropriate version of Perl based on your system environment. For example, all Linux and FreeBSD distributions come with Perl. For Windows, ActivePerl is recommended. For details, see http://www.activestate.com/activeperl .
+*   Perl: It is recommended to use an appropriate version of Perl based on your system environment. For example, all Linux and FreeBSD distributions come with Perl. For Windows, ActivePerl is recommended. For details, see https://www.activestate.com/products/perl .
 
 *   CUBRID: To build CUBRID Perl driver, you need to get the CCI driver. You can get it from installing CUBRID. You can download the CUBRID Perl driver's source code from http://www.cubrid.org/downloads .
 
-*   DBI: http://code.activestate.com/ppm/DBI/ .
+*   DBI: https://metacpan.org/dist/DBI/ .
 
 *   C compiler: In most cases, there are binary distributions of **DBD::cubrid** ( http://www.cubrid.org/?mid=downloads&item=perl_driver ) available. However, if you want to build the driver from source code, a C compiler is required. Make sure to use the same C compiler that was used for compiling Perl and CUBRID. Otherwise, you will encounter problems because of differences in the underlying C runtime libraries.
 

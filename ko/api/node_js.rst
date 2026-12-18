@@ -42,26 +42,6 @@ CUBRID Node.js 드라이버는 먼저 http://nodejs.org/download/에서 node.js�
 
     npm uninstall node-cubrid
 
-CUBRID Node.js 프로그래밍
-=========================
-
-.. FIXME: 연결
-.. FIXME: ----
-
-.. FIXME: * `Node.js 드라이버로 CUBRID에 연결하기 <http://www.cubrid.org/wiki_apis/entry/connecting-to-cubrid-through-node-js-driver>`_
-
-예제
-----
-
-.. FIXME: The following blog is missing
-.. FIXME: * `CUBRID Node.js API를 사용하는 일반적인 예제 <http://www.cubrid.org/blog/cubrid-appstools/common-uses-of-cubrid-nodejs-api-with-examples/>`_
-.. FIXME: * `CUBRID Node.js Driver를 사용하여 질의 수행하기 <http://www.cubrid.org/wiki_apis/entry/executing-queries-with-cubrid-node-js-driver>`_
-
-* `이벤트를 사용하는 예제 <https://github.com/CUBRID/node-cubrid#usage>`_
-* `비동기 Node.js 모듈 기반의 예제 <https://github.com/CUBRID/node-cubrid#usage>`_
-* `간단한 콜백 스타일 예제 <https://github.com/CUBRID/node-cubrid#usage>`_
-* CUBRID Node.js 드라이버 데모 동영상(`Vimeo <https://vimeo.com/cubrid/nodejs-driver>`_, `Youtube <http://www.youtube.com/watch?v=9V4pW-BcyFU&list=UUn7F3CqcEgadeiw-QSWtMjQ&index=1&feature=plcp>`_)
-
 CUBRID Node.js API
 ==================
 

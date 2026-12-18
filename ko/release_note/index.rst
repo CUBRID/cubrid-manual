@@ -37,7 +37,7 @@ CUBRID 프로젝트에서는 사용자의 거침없는 버그 리포트와 솔�
 라이선스
 --------
 
-CUBRID의 서버 엔진에는 GNU GPL v2 or later 가 적용되고 CUBRID 매니저 및 인터페이스(API)에는 BSD 라이선스가 적용된다. 보다 상세한 정보는 CUBRID 공식 사이트의 라이선스 가이드(http://www.cubrid.org/cubrid_license) 를 참고한다.
+CUBRID의 서버 엔진에는 GNU GPL v2 or later 가 적용되고 CUBRID 매니저 및 인터페이스(API)에는 BSD 라이선스가 적용된다. 보다 상세한 정보는 CUBRID 공식 사이트의 라이선스 가이드(https://www.cubrid.org/cubrid) 를 참고한다.
 
 추가 정보
 ---------

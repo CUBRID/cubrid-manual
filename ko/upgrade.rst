@@ -63,7 +63,7 @@ CUBRID 9.2/9.3/10.0 버전을 사용 중인 사용자는 다른 디렉터리에 
 DB 마이그레이션
 ^^^^^^^^^^^^^^^
 
-다음 표는 http://ftp.cubrid.org/CUBRID_Engine/10.1.0/Linux/에서 제공되는 예약어 검출 스크립트인 check_reserved.sql와 cubrid unloaddb/loaddb 유틸리티를 사용하여 마이그레이션을 수행하는 방법을 보여준다. (:ref:`unloaddb` 및 :ref:`loaddb` 참고)
+다음 표는 http://ftp.cubrid.org/CUBRID_Engine/10.1.0/ 에서 제공되는 예약어 검출 스크립트인 check_reserved.sql와 cubrid unloaddb/loaddb 유틸리티를 사용하여 마이그레이션을 수행하는 방법을 보여준다. (:ref:`unloaddb` 및 :ref:`loaddb` 참고)
 
 +------------------------------------+-----------------------------------------------+-----------------------------------------------+
 | 단계                               | Linux 환경                                    | Windows 환경                                  |
